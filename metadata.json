@@ -1,0 +1,6 @@
+{
+  "name": "Noor-ul-Hadayah",
+  "description": "Quran & Hadith companion — read, listen, learn, and practice with prayer times, Qibla compass, 18+ reciters, and 9 Hadith collections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,412 @@
+package com.example.data.local
+
+import androidx.compose.ui.graphics.Color
+import com.example.data.model.Ayah
+import com.example.data.model.Reciter
+import com.example.data.model.Surah
+
+object QuranCatalog {
+
+    val allSurahs: List<Surah> = listOf(
+        Surah(1, "Al-Fatihah", "The Opening", "الفاتحة", "Meccan", 7, 1),
+        Surah(2, "Al-Baqarah", "The Cow", "البقرة", "Medinan", 286, 1),
+        Surah(3, "Ali 'Imran", "Family of Imran", "آل عمران", "Medinan", 200, 3),
+        Surah(4, "An-Nisa", "The Women", "النساء", "Medinan", 176, 4),
+        Surah(5, "Al-Ma'idah", "The Table Spread", "المائدة", "Medinan", 120, 6),
+        Surah(6, "Al-An'am", "The Cattle", "الأنعام", "Meccan", 165, 7),
+        Surah(7, "Al-A'raf", "The Heights", "الأعراف", "Meccan", 206, 8),
+        Surah(8, "Al-Anfal", "The Spoils of War", "الأنفال", "Medinan", 75, 9),
+        Surah(9, "At-Tawbah", "The Repentance", "التوبة", "Medinan", 129, 10),
+        Surah(10, "Yunus", "Jonah", "يونس", "Meccan", 109, 11),
+        Surah(11, "Hud", "Hud", "هود", "Meccan", 123, 11),
+        Surah(12, "Yusuf", "Joseph", "يوسف", "Meccan", 111, 12),
+        Surah(13, "Ar-Ra'd", "The Thunder", "الرعد", "Medinan", 43, 13),
+        Surah(14, "Ibrahim", "Abraham", "إبراهيم", "Meccan", 52, 13),
+        Surah(15, "Al-Hijr", "The Rocky Tract", "الحجر", "Meccan", 99, 14),
+        Surah(16, "An-Nahl", "The Bee", "النحل", "Meccan", 128, 14),
+        Surah(17, "Al-Isra", "The Night Journey", "الإسراء", "Meccan", 111, 15),
+        Surah(18, "Al-Kahf", "The Cave", "الكهف", "Meccan", 110, 15),
+        Surah(19, "Maryam", "Mary", "مريم", "Meccan", 98, 16),
+        Surah(20, "Taha", "Ta-Ha", "طه", "Meccan", 135, 16),
+        Surah(21, "Al-Anbya", "The Prophets", "الأنبياء", "Meccan", 112, 17),
+        Surah(22, "Al-Hajj", "The Pilgrimage", "الحج", "Medinan", 78, 17),
+        Surah(23, "Al-Mu'minun", "The Believers", "المؤمنون", "Meccan", 118, 18),
+        Surah(24, "An-Nur", "The Light", "النور", "Medinan", 64, 18),
+        Surah(25, "Al-Furqan", "The Criterion", "الفرقان", "Meccan", 77, 18),
+        Surah(26, "Ash-Shu'ara", "The Poets", "الشعراء", "Meccan", 227, 19),
+        Surah(27, "An-Naml", "The Ant", "النمل", "Meccan", 93, 19),
+        Surah(28, "Al-Qasas", "The Stories", "القصص", "Meccan", 88, 20),
+        Surah(29, "Al-'Ankabut", "The Spider", "العنكبوت", "Meccan", 69, 20),
+        Surah(30, "Ar-Rum", "The Romans", "الروم", "Meccan", 60, 21),
+        Surah(31, "Luqman", "Luqman", "لقمان", "Meccan", 34, 21),
+        Surah(32, "As-Sajdah", "The Prostration", "السجدة", "Meccan", 30, 21),
+        Surah(33, "Al-Ahzab", "The Combined Forces", "الأحزاب", "Medinan", 73, 21),
+        Surah(34, "Saba", "Sheba", "سبأ", "Meccan", 54, 22),
+        Surah(35, "Fatir", "Originator", "فاطر", "Meccan", 45, 22),
+        Surah(36, "Ya-Sin", "Ya Sin", "يس", "Meccan", 83, 22),
+        Surah(37, "As-Saffat", "Those in Ranks", "الصافات", "Meccan", 182, 23),
+        Surah(38, "Sad", "The Letter Sad", "ص", "Meccan", 88, 23),
+        Surah(39, "Az-Zumar", "The Troops", "الزمر", "Meccan", 75, 23),
+        Surah(40, "Ghafir", "The Forgiver", "غافر", "Meccan", 85, 24),
+        Surah(41, "Fussilat", "Explained in Detail", "فصلت", "Meccan", 54, 24),
+        Surah(42, "Ash-Shuraa", "The Consultation", "الشورى", "Meccan", 53, 25),
+        Surah(43, "Az-Zukhruf", "The Gold Adornments", "الزخرف", "Meccan", 89, 25),
+        Surah(44, "Ad-Dukhan", "The Smoke", "الدخان", "Meccan", 59, 25),
+        Surah(45, "Al-Jathiyah", "The Crouching", "الجاثية", "Meccan", 37, 25),
+        Surah(46, "Al-Ahqaf", "The Wind-Curved Sandhills", "الأحقاف", "Meccan", 35, 26),
+        Surah(47, "Muhammad", "Muhammad", "محمد", "Medinan", 38, 26),
+        Surah(48, "Al-Fath", "The Victory", "الفتح", "Medinan", 29, 26),
+        Surah(49, "Al-Hujurat", "The Rooms", "الحجرات", "Medinan", 18, 26),
+        Surah(50, "Qaf", "The Letter Qaf", "ق", "Meccan", 45, 26),
+        Surah(51, "Adh-Dhariyat", "The Winnowing Winds", "الذاريات", "Meccan", 60, 26),
+        Surah(52, "At-Tur", "The Mount", "الطور", "Meccan", 49, 27),
+        Surah(53, "An-Najm", "The Star", "النجم", "Meccan", 62, 27),
+        Surah(54, "Al-Qamar", "The Moon", "القمر", "Meccan", 55, 27),
+        Surah(55, "Ar-Rahman", "The Most Merciful", "الرحمن", "Medinan", 78, 27),
+        Surah(56, "Al-Waqi'ah", "The Inevitable", "الواقعة", "Meccan", 96, 27),
+        Surah(57, "Al-Hadid", "The Iron", "الحديد", "Medinan", 29, 27),
+        Surah(58, "Al-Mujadila", "The Pleading Woman", "المجادلة", "Medinan", 22, 28),
+        Surah(59, "Al-Hashr", "The Exile", "الحشر", "Medinan", 24, 28),
+        Surah(60, "Al-Mumtahanah", "She That Is Examined", "الممتحنة", "Medinan", 13, 28),
+        Surah(61, "As-Saf", "The Ranks", "الصف", "Medinan", 14, 28),
+        Surah(62, "Al-Jumu'ah", "Friday", "الجمعة", "Medinan", 11, 28),
+        Surah(63, "Al-Munafiqun", "The Hypocrites", "المنافقون", "Medinan", 11, 28),
+        Surah(64, "At-Taghabun", "The Mutual Disillusion", "التغابن", "Medinan", 18, 28),
+        Surah(65, "At-Talaq", "The Divorce", "الطلاق", "Medinan", 12, 28),
+        Surah(66, "At-Tahrim", "The Prohibition", "التحريم", "Medinan", 12, 28),
+        Surah(67, "Al-Mulk", "The Sovereignty", "الملك", "Meccan", 30, 29),
+        Surah(68, "Al-Qalam", "The Pen", "القلم", "Meccan", 52, 29),
+        Surah(69, "Al-Haqqah", "The Reality", "الحاقة", "Meccan", 52, 29),
+        Surah(70, "Al-Ma'arij", "The Ascending Stairways", "المعارج", "Meccan", 44, 29),
+        Surah(71, "Nuh", "Noah", "نوح", "Meccan", 28, 29),
+        Surah(72, "Al-Jinn", "The Jinn", "الجن", "Meccan", 28, 29),
+        Surah(73, "Al-Muzzammil", "The Enshrouded One", "المزمل", "Meccan", 20, 29),
+        Surah(74, "Al-Muddaththir", "The Cloaked One", "المدثر", "Meccan", 56, 29),
+        Surah(75, "Al-Qiyamah", "The Resurrection", "القيامة", "Meccan", 40, 29),
+        Surah(76, "Al-Insan", "The Man", "الإنسان", "Medinan", 31, 29),
+        Surah(77, "Al-Mursalat", "The Emissaries", "المرسلات", "Meccan", 50, 29),
+        Surah(78, "An-Naba", "The Tidings", "النبأ", "Meccan", 40, 30),
+        Surah(79, "An-Nazi'at", "Those Who Drag Forth", "النازعات", "Meccan", 46, 30),
+        Surah(80, "'Abasa", "He Frowned", "عبس", "Meccan", 42, 30),
+        Surah(81, "At-Takwir", "The Overthrowing", "التكوير", "Meccan", 29, 30),
+        Surah(82, "Al-Infitar", "The Cleaving", "الانفطار", "Meccan", 19, 30),
+        Surah(83, "Al-Mutaffifin", "The Defrauding", "المطففين", "Meccan", 36, 30),
+        Surah(84, "Al-Inshiqaq", "The Sundering", "الانشقاق", "Meccan", 25, 30),
+        Surah(85, "Al-Buruj", "The Mansions of Stars", "البروج", "Meccan", 22, 30),
+        Surah(86, "At-Tariq", "The Nightcomer", "الطارق", "Meccan", 17, 30),
+        Surah(87, "Al-A'la", "The Most High", "الأعلى", "Meccan", 19, 30),
+        Surah(88, "Al-Ghashiyah", "The Overwhelming", "الغاشية", "Meccan", 26, 30),
+        Surah(89, "Al-Fajr", "The Dawn", "الفجر", "Meccan", 30, 30),
+        Surah(90, "Al-Balad", "The City", "البلد", "Meccan", 20, 30),
+        Surah(91, "Ash-Shams", "The Sun", "الشمس", "Meccan", 15, 30),
+        Surah(92, "Al-Layl", "The Night", "الليل", "Meccan", 21, 30),
+        Surah(93, "Ad-Duhaa", "The Morning Hours", "الضحى", "Meccan", 11, 30),
+        Surah(94, "Ash-Sharh", "The Relief", "الشرح", "Meccan", 8, 30),
+        Surah(95, "At-Tin", "The Fig", "التين", "Meccan", 8, 30),
+        Surah(96, "Al-'Alaq", "The Clot", "العلق", "Meccan", 19, 30),
+        Surah(97, "Al-Qadr", "The Power", "القدر", "Meccan", 5, 30),
+        Surah(98, "Al-Bayyinah", "The Clear Proof", "البينة", "Medinan", 8, 30),
+        Surah(99, "Az-Zalzalah", "The Earthquake", "الزلزلة", "Medinan", 8, 30),
+        Surah(100, "Al-'Adiyat", "The Courser", "العاديات", "Meccan", 11, 30),
+        Surah(101, "Al-Qari'ah", "The Calamity", "القارعة", "Meccan", 11, 30),
+        Surah(102, "At-Takathur", "Rivalry in Increase", "التكاثر", "Meccan", 8, 30),
+        Surah(103, "Al-'Asr", "The Declining Day", "العصر", "Meccan", 3, 30),
+        Surah(104, "Al-Humazah", "The Traducer", "الهمزة", "Meccan", 9, 30),
+        Surah(105, "Al-Fil", "The Elephant", "الفيل", "Meccan", 5, 30),
+        Surah(106, "Quraysh", "Quraysh", "قريش", "Meccan", 4, 30),
+        Surah(107, "Al-Ma'un", "The Small Kindnesses", "الماعون", "Meccan", 7, 30),
+        Surah(108, "Al-Kawthar", "The Abundance", "الكوثر", "Meccan", 3, 30),
+        Surah(109, "Al-Kafirun", "The Disbelievers", "الكافرون", "Meccan", 6, 30),
+        Surah(110, "An-Nasr", "The Divine Support", "النصر", "Medinan", 3, 30),
+        Surah(111, "Al-Masad", "The Palm Fiber", "المسد", "Meccan", 5, 30),
+        Surah(112, "Al-Ikhlas", "The Sincerity", "الإخلاص", "Meccan", 4, 30),
+        Surah(113, "Al-Falaq", "The Daybreak", "الفلق", "Meccan", 5, 30),
+        Surah(114, "An-Nas", "Mankind", "الناس", "Meccan", 6, 30)
+    )
+
+    val reciters: List<Reciter> = listOf(
+        Reciter(
+            id = "alafasy",
+            name = "Mishary Rashid Alafasy",
+            arabicName = "مشاري راشد العفاسي",
+            country = "Kuwait",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/",
+            accentColor = Color(0xFF1F6F5F),
+            initials = "MA",
+            imageUrl = "https://artwork.qurancentral.com/mishary-rashid-alafasy.jpg",
+            isPopular = true
+        ),
+        Reciter(
+            id = "sudais",
+            name = "Abdul Rahman Al-Sudais",
+            arabicName = "عبدالرحمن السديس",
+            country = "Saudi Arabia",
+            style = "Murattal",
+            editionId = "ar.abdurrahmaansudais",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.abdurrahmaansudais/",
+            accentColor = Color(0xFF7D2E3A),
+            initials = "AS",
+            imageUrl = "https://artwork.qurancentral.com/abdur-rahman-as-sudais.jpg",
+            isPopular = true
+        ),
+        Reciter(
+            id = "abdulbasit",
+            name = "Abdul Basit Abdul Samad",
+            arabicName = "عبدالباسط عبدالصمد",
+            country = "Egypt",
+            style = "Mujawwad",
+            editionId = "ar.abdulbasitmurattal",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/",
+            accentColor = Color(0xFF47505E),
+            initials = "AB",
+            imageUrl = "https://artwork.qurancentral.com/abdul-basit-abd-us-samad.jpg",
+            isPopular = true
+        ),
+        Reciter(
+            id = "minshawi",
+            name = "Muhammad Siddiq Al-Minshawi",
+            arabicName = "محمد صديق المنشاوي",
+            country = "Egypt",
+            style = "Mujawwad",
+            editionId = "ar.minshawi",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.minshawi/",
+            accentColor = Color(0xFF5A4E3B),
+            initials = "MM",
+            imageUrl = "https://artwork.qurancentral.com/mohamed-siddiq-al-minshawi.jpg",
+            isPopular = true
+        ),
+        Reciter(
+            id = "hudhaifi",
+            name = "Ali Al-Hudhaifi",
+            arabicName = "علي الحذيفي",
+            country = "Saudi Arabia",
+            style = "Murattal",
+            editionId = "ar.hudhaify",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.hudhaify/",
+            accentColor = Color(0xFF1F427A),
+            initials = "AH",
+            imageUrl = "https://artwork.qurancentral.com/ali-abdur-rahman-al-huthaify.jpg",
+            isFeatured = true
+        ),
+        Reciter(
+            id = "husary",
+            name = "Mahmoud Khalil Al-Husary",
+            arabicName = "محمود خليل الحصري",
+            country = "Egypt",
+            style = "Murattal",
+            editionId = "ar.husary",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.husary/",
+            accentColor = Color(0xFF3E4C63),
+            initials = "MH",
+            imageUrl = "https://artwork.qurancentral.com/mahmoud-khalil-al-husary.jpg"
+        ),
+        Reciter(
+            id = "shatri",
+            name = "Abu Bakr Al-Shatri",
+            arabicName = "أبو بكر الشاطري",
+            country = "Saudi Arabia",
+            style = "Murattal",
+            editionId = "ar.shaatree",
+            audioBaseUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.shaatree/",
+            accentColor = Color(0xFF6B4D28),
+            initials = "BS",
+            imageUrl = "https://artwork.qurancentral.com/abu-bakr-al-shatri.jpg"
+        ),
+        Reciter(
+            id = "dosari",
+            name = "Yasser Al-Dosari",
+            arabicName = "ياسر الدوسري",
+            country = "Saudi Arabia",
+            style = "Murattal",
+            editionId = "ar.yasseraldossari",
+            audioBaseUrl = "https://server11.mp3quran.net/yasser/",
+            accentColor = Color(0xFF1B5B70),
+            initials = "YD",
+            imageUrl = "https://artwork.qurancentral.com/yasser-al-dossari.jpg"
+        ),
+        Reciter(
+            id = "jabir",
+            name = "Abdullah Ali Jabir",
+            arabicName = "عبدالله علي جابر",
+            country = "Saudi Arabia",
+            style = "Murattal",
+            editionId = "ar.abdullahbasfar",
+            audioBaseUrl = "https://server11.mp3quran.net/a_jbr/",
+            accentColor = Color(0xFF4F3B5C),
+            initials = "AJ",
+            imageUrl = "https://artwork.qurancentral.com/ali-jaber.jpg"
+        ),
+        Reciter(
+            id = "tunaiji",
+            name = "Khalifah Al-Tunaiji",
+            arabicName = "خليفة الطنيجي",
+            country = "UAE",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server12.mp3quran.net/tnjy/",
+            accentColor = Color(0xFF215E4B),
+            initials = "KT",
+            imageUrl = "https://artwork.qurancentral.com/khalifa-al-tunaiji.jpg"
+        ),
+        Reciter(
+            id = "bukhatir",
+            name = "Salah Bukhatir",
+            arabicName = "صلاح بوخاطر",
+            country = "UAE",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server8.mp3quran.net/bu_khtr/",
+            accentColor = Color(0xFF39507A),
+            initials = "SB",
+            imageUrl = "https://artwork.qurancentral.com/salah-bukhatir.jpg"
+        ),
+        Reciter(
+            id = "barrak",
+            name = "Mohammed Al-Barrak",
+            arabicName = "محمد البراك",
+            country = "Kuwait",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server13.mp3quran.net/braak/",
+            accentColor = Color(0xFF2F5E57),
+            initials = "MB",
+            imageUrl = null
+        ),
+        Reciter(
+            id = "nufais",
+            name = "Ahmad Al-Nufais",
+            arabicName = "أحمد النفيس",
+            country = "Kuwait",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server16.mp3quran.net/nufais/Rewayat-Hafs-A-n-Assem/",
+            accentColor = Color(0xFF26496E),
+            initials = "AN",
+            imageUrl = "https://artwork.qurancentral.com/ahmad-alnufais.jpg"
+        ),
+        Reciter(
+            id = "kurdi",
+            name = "Raad Al-Kurdi",
+            arabicName = "رعد الكردي",
+            country = "Iraq",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server6.mp3quran.net/kurdi/",
+            accentColor = Color(0xFF2E3C4F),
+            initials = "RK",
+            imageUrl = "https://artwork.qurancentral.com/raad-mohammad-al-kurdi.jpg"
+        ),
+        Reciter(
+            id = "taher",
+            name = "Shirzad Taher",
+            arabicName = "شيرزاد طاهر",
+            country = "Iraq",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server12.mp3quran.net/taher/",
+            accentColor = Color(0xFF5D3A58),
+            initials = "ST",
+            imageUrl = "https://artwork.qurancentral.com/shirazad-taher.jpg"
+        ),
+        Reciter(
+            id = "noreen",
+            name = "Noreen Mohammad Siddiq",
+            arabicName = "نورين محمد صديق",
+            country = "Sudan",
+            style = "Al-Duri",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server16.mp3quran.net/nourin_siddig/Rewayat-Aldori-A-n-Abi-Amr/",
+            accentColor = Color(0xFF63482C),
+            initials = "NS",
+            imageUrl = "https://artwork.qurancentral.com/noreen-muhammad-siddique-al-duri-via-abu-amr.jpg"
+        ),
+        Reciter(
+            id = "abbad",
+            name = "Fares Abbad",
+            arabicName = "فارس عباد",
+            country = "Yemen",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server8.mp3quran.net/frs_a/",
+            accentColor = Color(0xFF1F4E63),
+            initials = "FA",
+            imageUrl = "https://artwork.qurancentral.com/fares-abbad.jpg"
+        ),
+        Reciter(
+            id = "balushi",
+            name = "Hazza Al-Balushi",
+            arabicName = "هزاع البلوشي",
+            country = "Oman",
+            style = "Murattal",
+            editionId = "ar.alafasy",
+            audioBaseUrl = "https://server11.mp3quran.net/hazza/",
+            accentColor = Color(0xFF2B6251),
+            initials = "HB",
+            imageUrl = "https://artwork.qurancentral.com/hazza-al-balushi.jpg"
+        )
+    )
+
+    val reciterCountries: List<String> = listOf(
+        "All", "Saudi Arabia", "Egypt", "Kuwait", "UAE", "Iraq", "Sudan", "Yemen"
+    )
+
+    val bundledAyahs: Map<Int, List<Ayah>> = mapOf(
+        1 to listOf(
+            Ayah(1, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "In the name of Allah, the Entirely Merciful, the Especially Merciful."),
+            Ayah(2, "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "[All] praise is [due] to Allah, Lord of the worlds."),
+            Ayah(3, "الرَّحْمَٰنِ الرَّحِيمِ", "The Entirely Merciful, the Especially Merciful,"),
+            Ayah(4, "مَالِكِ يَوْمِ الدِّينِ", "Sovereign of the Day of Recompense."),
+            Ayah(5, "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "It is You we worship and You we ask for help."),
+            Ayah(6, "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "Guide us to the straight path —"),
+            Ayah(7, "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.")
+        ),
+        103 to listOf(
+            Ayah(1, "وَالْعَصْرِ", "By time,"),
+            Ayah(2, "إِنَّ الْإِنسَانَ لَفِي خُسْرٍ", "Indeed, mankind is in loss,"),
+            Ayah(3, "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.")
+        ),
+        108 to listOf(
+            Ayah(1, "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "Indeed, We have granted you, [O Muhammad], al-Kawthar."),
+            Ayah(2, "فَصَلِّ لِرَبِّكَ وَانْحَرْ", "So pray to your Lord and sacrifice [to Him alone]."),
+            Ayah(3, "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", "Indeed, your enemy is the one cut off.")
+        ),
+        112 to listOf(
+            Ayah(1, "قُلْ هُوَ اللَّهُ أَحَدٌ", "Say, \"He is Allah, [who is] One,"),
+            Ayah(2, "اللَّهُ الصَّمَدُ", "Allah, the Eternal Refuge."),
+            Ayah(3, "لَمْ يَلِدْ وَلَمْ يُولَدْ", "He neither begets nor is born,"),
+            Ayah(4, "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "Nor is there to Him any equivalent.\"")
+        ),
+        113 to listOf(
+            Ayah(1, "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "Say, \"I seek refuge in the Lord of daybreak"),
+            Ayah(2, "مِن شَرِّ مَا خَلَقَ", "From the evil of that which He created"),
+            Ayah(3, "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "And from the evil of darkness when it settles"),
+            Ayah(4, "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "And from the evil of the blowers in knots"),
+            Ayah(5, "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", "And from the evil of an envier when he envies.\"")
+        ),
+        114 to listOf(
+            Ayah(1, "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "Say, \"I seek refuge in the Lord of mankind,"),
+            Ayah(2, "مَلِكِ النَّاسِ", "The Sovereign of mankind,"),
+            Ayah(3, "إِلَٰهِ النَّاسِ", "The God of mankind,"),
+            Ayah(4, "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "From the evil of the retreating whisperer —"),
+            Ayah(5, "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "Who whispers [evil] into the breasts of mankind —"),
+            Ayah(6, "مِنَ الْجِنَّةِ وَالنَّاسِ", "From among the jinn and mankind.\"")
+        ),
+        18 to listOf(
+            Ayah(1, "الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجَا", "[All] praise is [due] to Allah, who has sent down upon His Servant the Book and has not made therein any deviance."),
+            Ayah(2, "قَيِّمًا لِّيُنذِرَ بَأْسًا شَدِيدًا مِّن لَّدُنْهُ وَيُبَشِّرَ الْمُؤْمِنِينَ الَّذِينَ يَعْمَلُونَ الصَّالِحَاتِ أَنَّ لَهُمْ أَجْرًا حَسَنًا", "[He has made it] straight, to warn of severe punishment from Him and to give good tidings to the believers who do righteous deeds that they will have a good reward."),
+            Ayah(3, "مَّاكِثِينَ فِيهِ أَبَدًا", "In which they will remain forever."),
+            Ayah(10, "إِذْ أَوَى الْفِتْيَةُ إِلَى الْكَهْفِ فَقَالُوا رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا", "When the youths retreated to the cave and said, \"Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.\"")
+        ),
+        2 to listOf(
+            Ayah(1, "الم", "Alif, Lam, Meem."),
+            Ayah(2, "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ", "This is the Book about which there is no doubt, a guidance for those conscious of Allah."),
+            Ayah(255, "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ", "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth.")
+        )
+    )
+
+    fun surahByNumber(number: Int): Surah = allSurahs.firstOrNull { it.number == number } ?: allSurahs.first()
+
+    fun reciterById(id: String): Reciter = reciters.firstOrNull { it.id == id } ?: reciters.first()
+}

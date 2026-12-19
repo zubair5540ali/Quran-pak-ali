@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strict Android Network Security Configuration for Noor-ul-Hadayah.
+  - Blocks all cleartext (HTTP) traffic globally in production.
+  - Trusts only system certificate authorities in release builds.
+  - Restricts user-installed certificates to debug builds only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.aladhan.com</domain>
+        <domain includeSubdomains="false">api.alquran.cloud</domain>
+        <domain includeSubdomains="false">cdn.jsdelivr.net</domain>
+        <domain includeSubdomains="false">cdn.islamic.network</domain>
+        <domain includeSubdomains="true">mp3quran.net</domain>
+        <domain includeSubdomains="false">artwork.qurancentral.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

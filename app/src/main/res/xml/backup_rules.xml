@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy Auto Backup rules (Android 11 and below).
+  Excludes sensitive local security state, temporary downloaded caches,
+  and private session artifacts from automatic backups while preserving
+  user bookmarks and reading preferences.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="sakinah_secure_prefs.xml" />
+    <exclude domain="file" path="hadith_cache" />
+    <exclude domain="file" path="hadith_recent.json" />
+    <exclude domain="file" path="security_audit_state" />
+    <exclude domain="database" path="sakinah_db-wal" />
+    <exclude domain="database" path="sakinah_db-shm" />
+</full-backup-content>

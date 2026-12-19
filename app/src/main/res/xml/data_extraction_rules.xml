@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Data extraction rules for Android 12+ (API 31+).
+  - Cloud backups require device encryption when supported.
+  - Excludes local keystore-bound secrets, downloaded Hadith cache,
+    and temporary security state from cloud backups and device transfers.
+-->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="sharedpref" path="sakinah_secure_prefs.xml" />
+        <exclude domain="file" path="hadith_cache" />
+        <exclude domain="file" path="hadith_recent.json" />
+        <exclude domain="file" path="security_audit_state" />
+        <exclude domain="database" path="sakinah_db-wal" />
+        <exclude domain="database" path="sakinah_db-shm" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="sakinah_secure_prefs.xml" />
+        <exclude domain="file" path="hadith_cache" />
+        <exclude domain="file" path="security_audit_state" />
+        <exclude domain="database" path="sakinah_db-wal" />
+        <exclude domain="database" path="sakinah_db-shm" />
+    </device-transfer>
+</data-extraction-rules>
