@@ -3,12 +3,18 @@ package com.example.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import android.graphics.Bitmap
+import com.example.alarm.DailyKnowledgeReminderReceiver
 import com.example.alarm.PrayerAlarmScheduler
 import com.example.data.ai.DetectedLanguage
+import com.example.data.ai.FirebaseIslamicAiRepository
+import com.example.data.ai.IslamicAiLanguageDetector
 import com.example.data.ai.IslamicAiRepository
 import com.example.data.ai.IslamicAiResult
 import com.example.data.ai.IslamicChatMessage
-import com.example.data.ai.PlaceholderIslamicAiRepository
+import com.example.data.ai.TtsVoiceGender
+import com.example.data.ai.VoiceAssistantManager
+import com.example.data.ai.VoicePlaybackState
 import com.example.data.audio.QuranAudioPlayer
 import com.example.data.local.HadithBookmarkEntity
 import com.example.data.local.HadithLibraryRepository
@@ -146,10 +152,35 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     private var hadithSearchJob: Job? = null
 
-    // Islamic AI Assistant (routed through single interface; Firebase AI Logic declined -> placeholder impl)
-    val islamicAiRepository: IslamicAiRepository = PlaceholderIslamicAiRepository()
+    // Live Islamic AI Assistant backed by Firebase AI Logic (Gemini) — zero APK API keys
+    val islamicAiRepository: IslamicAiRepository = FirebaseIslamicAiRepository()
+    val voiceAssistant = VoiceAssistantManager(application)
+    val voiceState: StateFlow<VoicePlaybackState> = voiceAssistant.state
 
     val islamicAiSessions: StateFlow<List<IslamicAiSessionEntity>> = repository.islamicAiSessions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val favoriteAiMessages: StateFlow<List<IslamicChatMessage>> = repository.favoriteIslamicAiMessages
+        .map { rows ->
+            rows.map { r ->
+                IslamicChatMessage(
+                    id = r.messageId,
+                    sessionId = r.sessionId,
+                    isUser = r.isUser,
+                    text = r.text,
+                    references = r.referencesJoined.split("\u001F").filter { it.isNotBlank() },
+                    language = runCatching { DetectedLanguage.valueOf(r.languageCode) }
+                        .getOrDefault(DetectedLanguage.ENGLISH),
+                    isPlaceholder = r.isPlaceholder,
+                    followUps = r.followUpsJoined.split("\u001F").filter { it.isNotBlank() },
+                    createdAt = r.createdAt,
+                    isFavorite = r.isFavorite,
+                    feedback = r.feedback,
+                    reportNote = r.reportNote,
+                    hasImage = r.hasImage
+                )
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _activeAiSessionId = MutableStateFlow(UUID.randomUUID().toString())
@@ -170,7 +201,11 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
                             .getOrDefault(DetectedLanguage.ENGLISH),
                         isPlaceholder = r.isPlaceholder,
                         followUps = r.followUpsJoined.split("\u001F").filter { it.isNotBlank() },
-                        createdAt = r.createdAt
+                        createdAt = r.createdAt,
+                        isFavorite = r.isFavorite,
+                        feedback = r.feedback,
+                        reportNote = r.reportNote,
+                        hasImage = r.hasImage
                     )
                 }
             }
@@ -180,8 +215,22 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     private val _isAiThinking = MutableStateFlow(false)
     val isAiThinking: StateFlow<Boolean> = _isAiThinking.asStateFlow()
 
+    private val _streamingAiText = MutableStateFlow("")
+    val streamingAiText: StateFlow<String> = _streamingAiText.asStateFlow()
+
+    private val _streamingAiLanguage = MutableStateFlow(DetectedLanguage.ENGLISH)
+    val streamingAiLanguage: StateFlow<DetectedLanguage> = _streamingAiLanguage.asStateFlow()
+
     private val _aiError = MutableStateFlow<String?>(null)
     val aiError: StateFlow<String?> = _aiError.asStateFlow()
+
+    private val _aiCanRetry = MutableStateFlow(false)
+    val aiCanRetry: StateFlow<Boolean> = _aiCanRetry.asStateFlow()
+
+    private var lastFailedQuestion: String? = null
+    private var lastFailedImage: Bitmap? = null
+    private var lastFailedSessionId: String? = null
+    private var activeAiJob: Job? = null
 
     private val _aiRemainingRequests = MutableStateFlow(islamicAiRepository.maxRequestsPerWindow)
     val aiRemainingRequests: StateFlow<Int> = _aiRemainingRequests.asStateFlow()
@@ -744,14 +793,111 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun setAiPreferredLanguage(language: DetectedLanguage) {
+        viewModelScope.launch {
+            repository.prefs.setAiPreferredLanguage(language.name)
+        }
+    }
+
+    fun setAiBeginnerMode(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.prefs.setAiBeginnerMode(enabled)
+        }
+    }
+
+    fun setAiTtsSpeed(speed: Float) {
+        voiceAssistant.updateSpeechSettings(speed, TtsVoiceGender.fromCode(preferences.value.aiTtsVoiceGender))
+        viewModelScope.launch {
+            repository.prefs.setAiTtsSpeed(speed)
+        }
+    }
+
+    fun setAiTtsVoiceGender(gender: TtsVoiceGender) {
+        voiceAssistant.updateSpeechSettings(preferences.value.aiTtsSpeed, gender)
+        viewModelScope.launch {
+            repository.prefs.setAiTtsVoiceGender(gender.code)
+        }
+    }
+
+    fun setDailyKnowledgeReminderEnabled(enabled: Boolean) {
+        DailyKnowledgeReminderReceiver.setDailyReminder(getApplication(), enabled)
+        viewModelScope.launch {
+            repository.prefs.setDailyKnowledgeReminderEnabled(enabled)
+        }
+    }
+
+    fun recordDailyLearningCompleted() {
+        val today = PrayerCalculator.todayDateKey()
+        val yesterdayCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+        val yesterday = PrayerCalculator.todayDateKey(yesterdayCal)
+        viewModelScope.launch {
+            repository.prefs.recordDailyLearningCompletion(today, yesterday)
+            repository.addReadingMinute()
+        }
+    }
+
+    fun toggleAiMessageFavorite(messageId: Long, currentlyFavorite: Boolean) {
+        viewModelScope.launch {
+            repository.setIslamicAiMessageFavorite(messageId, !currentlyFavorite)
+        }
+    }
+
+    fun submitAiMessageFeedback(messageId: Long, feedback: String, reportNote: String = "") {
+        viewModelScope.launch {
+            repository.setIslamicAiMessageFeedback(messageId, feedback, reportNote)
+        }
+    }
+
+    fun renameIslamicAiSession(sessionId: String, newTitle: String) {
+        viewModelScope.launch {
+            repository.renameIslamicAiSession(sessionId, newTitle)
+        }
+    }
+
+    fun clearCurrentIslamicAiChat() {
+        val sid = _activeAiSessionId.value
+        voiceAssistant.stopSpeaking()
+        activeAiJob?.cancel()
+        activeAiJob = null
+        _isAiThinking.value = false
+        _streamingAiText.value = ""
+        _aiError.value = null
+        _aiCanRetry.value = false
+        lastFailedQuestion = null
+        lastFailedImage = null
+        lastFailedSessionId = null
+        viewModelScope.launch {
+            repository.clearIslamicAiSessionMessages(sid)
+        }
+    }
+
     fun startNewIslamicAiChat() {
+        voiceAssistant.stopSpeaking()
+        activeAiJob?.cancel()
+        activeAiJob = null
+        _isAiThinking.value = false
+        _streamingAiText.value = ""
         _activeAiSessionId.value = UUID.randomUUID().toString()
         _aiError.value = null
+        _aiCanRetry.value = false
+        lastFailedQuestion = null
+        lastFailedImage = null
+        lastFailedSessionId = null
     }
 
     fun selectIslamicAiSession(sessionId: String) {
+        if (_activeAiSessionId.value == sessionId) return
+        voiceAssistant.stopSpeaking()
+        activeAiJob?.cancel()
+        activeAiJob = null
+        _isAiThinking.value = false
+        _streamingAiText.value = ""
         _activeAiSessionId.value = sessionId
         _aiError.value = null
+        _aiCanRetry.value = false
+        lastFailedQuestion = null
+        lastFailedImage = null
+        lastFailedSessionId = null
     }
 
     fun deleteIslamicAiSession(sessionId: String) {
@@ -781,38 +927,90 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     fun clearIslamicAiError() {
         _aiError.value = null
+        _aiCanRetry.value = false
     }
 
-    fun sendIslamicAiQuestion(rawQuestion: String) {
+    fun retryLastIslamicAiQuestion() {
+        val q = lastFailedQuestion ?: return
+        val img = lastFailedImage
+        val sid = lastFailedSessionId ?: _activeAiSessionId.value
+        if (sid != _activeAiSessionId.value) return
+        dispatchIslamicAiQuestion(rawQuestion = q, imageBitmap = img, saveUserBubble = false)
+    }
+
+    fun sendIslamicAiQuestion(rawQuestion: String, imageBitmap: Bitmap? = null) {
+        dispatchIslamicAiQuestion(rawQuestion = rawQuestion, imageBitmap = imageBitmap, saveUserBubble = true)
+    }
+
+    private fun dispatchIslamicAiQuestion(
+        rawQuestion: String,
+        imageBitmap: Bitmap?,
+        saveUserBubble: Boolean
+    ) {
         val question = rawQuestion.trim()
-        if (question.isEmpty() || _isAiThinking.value) return
+        if ((question.isEmpty() && imageBitmap == null) || _isAiThinking.value) return
+
+        val displayQuestion = question.ifEmpty {
+            "Explain the text visible in this image with verified references."
+        }
         val sessionId = _activeAiSessionId.value
         val existingHistory = activeAiMessages.value
+            .filter { it.sessionId == sessionId && !it.isPlaceholder }
+        val historyForModel = if (!saveUserBubble && existingHistory.lastOrNull()?.isUser == true) {
+            existingHistory.dropLast(1)
+        } else {
+            existingHistory
+        }
         val sessionTitle = existingHistory.firstOrNull { it.isUser }?.text
             ?: islamicAiSessions.value.firstOrNull { it.sessionId == sessionId }?.title
-            ?: question.take(48)
-        val userLang = PlaceholderIslamicAiRepository.detectLanguage(question)
+            ?: displayQuestion.take(48)
+
+        val preferredLang = DetectedLanguage.fromCode(preferences.value.aiPreferredLanguage)
+        val beginnerMode = preferences.value.aiBeginnerMode
+        val detectedInputLang = IslamicAiLanguageDetector.detectLanguage(displayQuestion)
+        val targetLang = if (preferredLang == DetectedLanguage.AUTO) detectedInputLang else preferredLang
 
         _aiError.value = null
+        _aiCanRetry.value = false
+        _streamingAiText.value = ""
+        _streamingAiLanguage.value = targetLang
         _isAiThinking.value = true
 
-        viewModelScope.launch {
+        activeAiJob?.cancel()
+        activeAiJob = viewModelScope.launch {
             try {
-                val userMessage = IslamicChatMessage(
-                    sessionId = sessionId,
-                    isUser = true,
-                    text = question,
-                    language = userLang,
-                    isPlaceholder = false
-                )
-                repository.saveIslamicAiMessage(sessionTitle, userMessage)
+                if (saveUserBubble) {
+                    val userMessage = IslamicChatMessage(
+                        sessionId = sessionId,
+                        isUser = true,
+                        text = displayQuestion,
+                        language = detectedInputLang,
+                        isPlaceholder = false,
+                        hasImage = imageBitmap != null
+                    )
+                    repository.saveIslamicAiMessage(sessionTitle, userMessage)
+                }
 
-                val result = islamicAiRepository.askQuestion(question, existingHistory)
+                val result = islamicAiRepository.askQuestion(
+                    question = displayQuestion,
+                    history = historyForModel,
+                    preferredLanguage = preferredLang,
+                    beginnerMode = beginnerMode,
+                    imageBitmap = imageBitmap,
+                    onPartialAnswer = { partial ->
+                        if (_activeAiSessionId.value == sessionId) {
+                            _streamingAiText.value = partial
+                        }
+                    }
+                )
                 _aiRemainingRequests.value = islamicAiRepository.remainingRequestsInWindow
 
                 when (result) {
                     is IslamicAiResult.Success -> {
                         val reply = result.reply
+                        lastFailedQuestion = null
+                        lastFailedImage = null
+                        lastFailedSessionId = null
                         repository.saveIslamicAiMessage(
                             sessionTitle,
                             IslamicChatMessage(
@@ -821,24 +1019,40 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
                                 text = reply.text,
                                 references = reply.references,
                                 language = reply.language,
-                                isPlaceholder = reply.isPlaceholder,
+                                isPlaceholder = false,
                                 followUps = reply.followUps
                             )
                         )
                     }
                     is IslamicAiResult.RateLimited -> {
+                        lastFailedQuestion = displayQuestion
+                        lastFailedImage = imageBitmap
+                        lastFailedSessionId = sessionId
                         _aiError.value = result.message
+                        _aiCanRetry.value = true
                     }
                     is IslamicAiResult.Error -> {
+                        lastFailedQuestion = if (result.canRetry) displayQuestion else null
+                        lastFailedImage = if (result.canRetry) imageBitmap else null
+                        lastFailedSessionId = if (result.canRetry) sessionId else null
                         _aiError.value = result.message
+                        _aiCanRetry.value = result.canRetry
                     }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _aiError.value = e.localizedMessage ?: "Unable to answer right now. Please try again."
+                android.util.Log.e("SakinahViewModel", "Islamic AI unexpected failure", e)
+                lastFailedQuestion = displayQuestion
+                lastFailedImage = imageBitmap
+                lastFailedSessionId = sessionId
+                _aiError.value = "Something went wrong. Please try again."
+                _aiCanRetry.value = true
             } finally {
-                _isAiThinking.value = false
+                if (_activeAiSessionId.value == sessionId) {
+                    _streamingAiText.value = ""
+                    _isAiThinking.value = false
+                }
             }
         }
     }
@@ -846,5 +1060,6 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     override fun onCleared() {
         super.onCleared()
         audioPlayer.releasePlayer()
+        voiceAssistant.release()
     }
 }

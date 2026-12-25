@@ -178,6 +178,8 @@ class SakinahRepository(
         )
     }
 
+    val favoriteIslamicAiMessages: Flow<List<IslamicAiMessageEntity>> = dao.observeFavoriteIslamicAiMessages()
+
     suspend fun saveIslamicAiMessage(sessionTitle: String, message: IslamicChatMessage) {
         val now = message.createdAt
         dao.upsertIslamicAiSession(
@@ -197,9 +199,32 @@ class SakinahRepository(
                 languageCode = message.language.name,
                 isPlaceholder = message.isPlaceholder,
                 followUpsJoined = message.followUps.joinToString("\u001F"),
-                createdAt = now
+                createdAt = now,
+                isFavorite = message.isFavorite,
+                feedback = message.feedback,
+                reportNote = message.reportNote,
+                hasImage = message.hasImage
             )
         )
+    }
+
+    suspend fun renameIslamicAiSession(sessionId: String, newTitle: String) {
+        val clean = newTitle.trim().take(60)
+        if (clean.isNotEmpty()) {
+            dao.renameIslamicAiSession(sessionId, clean, System.currentTimeMillis())
+        }
+    }
+
+    suspend fun setIslamicAiMessageFavorite(messageId: Long, isFavorite: Boolean) {
+        dao.setIslamicAiMessageFavorite(messageId, isFavorite)
+    }
+
+    suspend fun setIslamicAiMessageFeedback(messageId: Long, feedback: String, reportNote: String = "") {
+        dao.setIslamicAiMessageFeedback(messageId, feedback, reportNote.trim().take(240))
+    }
+
+    suspend fun clearIslamicAiSessionMessages(sessionId: String) {
+        dao.deleteIslamicAiMessages(sessionId)
     }
 
     suspend fun deleteIslamicAiSession(sessionId: String) {

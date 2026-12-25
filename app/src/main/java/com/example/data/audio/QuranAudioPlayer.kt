@@ -50,6 +50,7 @@ class QuranAudioPlayer(
         val current = _state.value
         if (current.currentSurah?.number == surah.number &&
             current.currentReciter?.id == reciter.id &&
+            highQuality == lastHighQuality &&
             mediaPlayer != null &&
             !isInErrorState
         ) {

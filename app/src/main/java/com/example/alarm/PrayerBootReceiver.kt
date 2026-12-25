@@ -23,6 +23,9 @@ class PrayerBootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val prefs = PreferencesStore(context.applicationContext).preferences.first()
+                if (prefs.dailyKnowledgeReminderEnabled) {
+                    DailyKnowledgeReminderReceiver.setDailyReminder(context.applicationContext, true)
+                }
                 if (prefs.enabledAlarmCount == 0) return@launch
 
                 val city = IslamicLibraryCatalog.cityById(prefs.selectedCityId)

@@ -416,6 +416,9 @@ fun QuranBookHubScreen(
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        cursorColor = extras.gold,
                                         focusedBorderColor = extras.gold,
                                         unfocusedBorderColor = extras.cardBorder,
                                         focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -1064,7 +1067,6 @@ internal fun JumpToAyahDialog(
     val extras = LocalSakinahColors.current
     var surahInput by remember { mutableStateOf(initialSurah.toString()) }
     var ayahInput by remember { mutableStateOf("1") }
-    var pickedSurahNum by remember { mutableIntStateOf(initialSurah) }
 
     val surahNum = surahInput.toIntOrNull()
     val matchedSurah = book.surahs.firstOrNull { it.number == surahNum }
@@ -1082,13 +1084,19 @@ internal fun JumpToAyahDialog(
                     onValueChange = {
                         if (it.length <= 3 && it.all(Char::isDigit)) {
                             surahInput = it
-                            it.toIntOrNull()?.let { n -> if (n in 1..114) pickedSurahNum = n }
                         }
                     },
                     label = { Text("Surah Number (1–114)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = surahInput.isNotEmpty() && matchedSurah == null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        cursorColor = extras.gold,
+                        focusedBorderColor = extras.gold,
+                        unfocusedBorderColor = extras.cardBorder
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (matchedSurah != null) {
@@ -1110,6 +1118,13 @@ internal fun JumpToAyahDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = ayahInput.isNotEmpty() && !validAyah,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        cursorColor = extras.gold,
+                        focusedBorderColor = extras.gold,
+                        unfocusedBorderColor = extras.cardBorder
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             }

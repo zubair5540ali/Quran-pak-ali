@@ -98,9 +98,13 @@ data class IslamicAiMessageEntity(
     val text: String,
     val referencesJoined: String = "",
     val languageCode: String = "ENGLISH",
-    val isPlaceholder: Boolean = true,
+    val isPlaceholder: Boolean = false,
     val followUpsJoined: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val isFavorite: Boolean = false,
+    val feedback: String = "", // "", "HELPFUL", "NOT_HELPFUL", "REPORTED"
+    val reportNote: String = "",
+    val hasImage: Boolean = false
 )
 
 @Dao
@@ -199,6 +203,18 @@ interface SakinahDao {
 
     @Query("DELETE FROM islamic_ai_sessions")
     suspend fun clearAllIslamicAiSessions()
+
+    @Query("UPDATE islamic_ai_sessions SET title = :title, updatedAt = :updatedAt WHERE sessionId = :sessionId")
+    suspend fun renameIslamicAiSession(sessionId: String, title: String, updatedAt: Long)
+
+    @Query("UPDATE islamic_ai_messages SET isFavorite = :isFavorite WHERE messageId = :messageId")
+    suspend fun setIslamicAiMessageFavorite(messageId: Long, isFavorite: Boolean)
+
+    @Query("SELECT * FROM islamic_ai_messages WHERE isFavorite = 1 ORDER BY createdAt DESC LIMIT 100")
+    fun observeFavoriteIslamicAiMessages(): Flow<List<IslamicAiMessageEntity>>
+
+    @Query("UPDATE islamic_ai_messages SET feedback = :feedback, reportNote = :reportNote WHERE messageId = :messageId")
+    suspend fun setIslamicAiMessageFeedback(messageId: Long, feedback: String, reportNote: String)
 }
 
 @Database(
@@ -214,7 +230,7 @@ interface SakinahDao {
         IslamicAiSessionEntity::class,
         IslamicAiMessageEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class SakinahDatabase : RoomDatabase() {
@@ -293,13 +309,22 @@ abstract class SakinahDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE islamic_ai_messages ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE islamic_ai_messages ADD COLUMN feedback TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE islamic_ai_messages ADD COLUMN reportNote TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE islamic_ai_messages ADD COLUMN hasImage INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getInstance(context: Context): SakinahDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     SakinahDatabase::class.java,
                     "sakinah_db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
                 INSTANCE = instance
                 instance
             }

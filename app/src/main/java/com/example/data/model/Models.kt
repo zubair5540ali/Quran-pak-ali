@@ -201,7 +201,14 @@ data class AppPreferences(
     val mushafLastAyah: Int = 1,
     val mushafShowUrdu: Boolean = true,
     val mushafFontScale: Float = 1.0f,
-    val namazCompletedSteps: Set<Int> = emptySet()
+    val namazCompletedSteps: Set<Int> = emptySet(),
+    val aiPreferredLanguage: String = "AUTO",
+    val aiBeginnerMode: Boolean = false,
+    val aiTtsSpeed: Float = 1.0f,
+    val aiTtsVoiceGender: String = "AUTO", // "AUTO", "MALE", "FEMALE"
+    val dailyKnowledgeReminderEnabled: Boolean = false,
+    val dailyLearningStreak: Int = 0,
+    val dailyLearningLastDateKey: String = ""
 ) {
     fun isPrayerAlarmEnabled(prayerName: String): Boolean = when (prayerName) {
         "Fajr" -> fajrAlarmEnabled

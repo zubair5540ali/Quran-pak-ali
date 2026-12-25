@@ -64,6 +64,7 @@ import com.example.ui.components.SakinahBottomNavBar
 import com.example.ui.screens.AsmaUlHusnaScreen
 import com.example.ui.screens.BookDetailScreen
 import com.example.ui.screens.BooksScreen
+import com.example.ui.screens.DailyKnowledgeScreen
 import com.example.ui.screens.FullPlayerOverlay
 import com.example.ui.screens.HadithReaderScreen
 import com.example.ui.screens.HomeScreen
@@ -82,6 +83,10 @@ import com.example.ui.screens.SplashScreen
 import com.example.ui.screens.SukoonScreen
 import com.example.ui.screens.SurahReaderScreen
 import com.example.ui.screens.TasbihScreen
+import com.example.data.ai.DetectedLanguage
+import com.example.data.ai.TtsVoiceGender
+import com.example.security.configureAppCheck
+import com.example.utils.PrayerCalculator
 import com.example.ui.tasbeeh.RotatingDhikrCatalog
 import com.example.ui.theme.LocalSakinahColors
 import com.example.ui.theme.SakinahTheme
@@ -105,6 +110,7 @@ sealed interface SakinahRoute {
     data object QuranBookHub : SakinahRoute
     data class MushafReader(val initialPage: Int) : SakinahRoute
     data class IslamicAi(val suggestedQuestion: String? = null) : SakinahRoute
+    data object DailyKnowledge : SakinahRoute
     data class NamazGuide(val initialSection: NamazGuideSection = NamazGuideSection.PRAYERS) : SakinahRoute
     data object Terms : SakinahRoute
     data object Privacy : SakinahRoute
@@ -113,6 +119,8 @@ sealed interface SakinahRoute {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Must run before setContent, ViewModels, or any Firebase AI call.
+        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
             val viewModel: SakinahViewModel = viewModel()
@@ -152,10 +160,15 @@ fun SakinahApp(viewModel: SakinahViewModel) {
     val mushafAyahBookmarks by viewModel.mushafAyahBookmarks.collectAsState()
     val mushafReadingHistory by viewModel.mushafReadingHistory.collectAsState()
     val islamicAiSessions by viewModel.islamicAiSessions.collectAsState()
+    val favoriteAiMessages by viewModel.favoriteAiMessages.collectAsState()
     val activeAiSessionId by viewModel.activeAiSessionId.collectAsState()
     val activeAiMessages by viewModel.activeAiMessages.collectAsState()
     val isAiThinking by viewModel.isAiThinking.collectAsState()
+    val streamingAiText by viewModel.streamingAiText.collectAsState()
+    val streamingAiLanguage by viewModel.streamingAiLanguage.collectAsState()
+    val voiceState by viewModel.voiceState.collectAsState()
     val aiError by viewModel.aiError.collectAsState()
+    val aiCanRetry by viewModel.aiCanRetry.collectAsState()
     val aiRemainingRequests by viewModel.aiRemainingRequests.collectAsState()
     val isRefreshingPrayers by viewModel.isRefreshingPrayers.collectAsState()
 
@@ -195,11 +208,16 @@ fun SakinahApp(viewModel: SakinahViewModel) {
             .background(MaterialTheme.colorScheme.background)
     ) {
         Scaffold(
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = if (currentRoute is SakinahRoute.IslamicAi) {
+                WindowInsets(0, 0, 0, 0)
+            } else {
+                WindowInsets.safeDrawing
+            },
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 if (currentRoute !is SakinahRoute.MushafReader &&
                     currentRoute !is SakinahRoute.IslamicAi &&
+                    currentRoute !is SakinahRoute.DailyKnowledge &&
                     currentRoute !is SakinahRoute.NamazGuide &&
                     currentRoute !is SakinahRoute.HadithReader
                 ) {
@@ -248,6 +266,7 @@ fun SakinahApp(viewModel: SakinahViewModel) {
                             onOpenAsmaUlHusna = { currentRoute = SakinahRoute.AsmaUlHusna },
                             onOpenIslamicAi = { currentRoute = SakinahRoute.IslamicAi() },
                             onOpenNamazGuide = { currentRoute = SakinahRoute.NamazGuide() },
+                            onOpenDailyKnowledge = { currentRoute = SakinahRoute.DailyKnowledge },
                             onOpenCityPicker = { showCityPicker = true },
                             onPlaySurah = { surah, reciter -> viewModel.playSurah(surah, reciter) },
                             onOpenSurahReader = openReader,
@@ -493,21 +512,79 @@ fun SakinahApp(viewModel: SakinahViewModel) {
                     IslamicAiScreen(
                         messages = activeAiMessages,
                         sessions = islamicAiSessions,
+                        favoriteMessages = favoriteAiMessages,
                         activeSessionId = activeAiSessionId,
                         isThinking = isAiThinking,
+                        streamingText = streamingAiText,
+                        streamingLanguage = streamingAiLanguage,
+                        preferredLanguage = DetectedLanguage.fromCode(prefs.aiPreferredLanguage),
+                        beginnerMode = prefs.aiBeginnerMode,
+                        ttsSpeed = prefs.aiTtsSpeed,
+                        ttsVoiceGender = TtsVoiceGender.fromCode(prefs.aiTtsVoiceGender),
+                        voiceState = voiceState,
                         errorMessage = aiError,
+                        canRetry = aiCanRetry,
                         remainingRequests = aiRemainingRequests,
                         maxRequests = viewModel.islamicAiRepository.maxRequestsPerWindow,
-                        isLiveBackendEnabled = viewModel.islamicAiRepository.isLiveBackendEnabled,
                         suggestedQuestion = route.suggestedQuestion,
                         onOpenNamazGuide = { section ->
                             currentRoute = SakinahRoute.NamazGuide(initialSection = section)
                         },
-                        onSendQuestion = { viewModel.sendIslamicAiQuestion(it) },
+                        onOpenDailyKnowledge = {
+                            currentRoute = SakinahRoute.DailyKnowledge
+                        },
+                        onSelectPreferredLanguage = { viewModel.setAiPreferredLanguage(it) },
+                        onToggleBeginnerMode = { viewModel.setAiBeginnerMode(it) },
+                        onSelectTtsSpeed = { viewModel.setAiTtsSpeed(it) },
+                        onSelectTtsVoiceGender = { viewModel.setAiTtsVoiceGender(it) },
+                        onStartVoiceInput = { onPartial, onFinal, onErr ->
+                            viewModel.voiceAssistant.startListening(
+                                preferredLanguage = DetectedLanguage.fromCode(prefs.aiPreferredLanguage),
+                                onPartialResult = onPartial,
+                                onFinalResult = onFinal,
+                                onError = onErr
+                            )
+                        },
+                        onStopVoiceInput = { viewModel.voiceAssistant.stopListening() },
+                        onPlayPauseMessageAudio = { msg ->
+                            viewModel.voiceAssistant.playMessage(
+                                messageId = msg.id,
+                                text = msg.text,
+                                language = msg.language,
+                                speed = prefs.aiTtsSpeed,
+                                gender = TtsVoiceGender.fromCode(prefs.aiTtsVoiceGender)
+                            )
+                        },
+                        onStopMessageAudio = { viewModel.voiceAssistant.stopSpeaking() },
+                        onToggleFavoriteMessage = { msg ->
+                            viewModel.toggleAiMessageFavorite(msg.id, msg.isFavorite)
+                        },
+                        onSubmitFeedback = { id, fb, note ->
+                            viewModel.submitAiMessageFeedback(id, fb, note)
+                        },
+                        onSendQuestion = { q, img -> viewModel.sendIslamicAiQuestion(q, img) },
+                        onRetryLastQuestion = { viewModel.retryLastIslamicAiQuestion() },
                         onNewChat = { viewModel.startNewIslamicAiChat() },
+                        onClearCurrentChat = { viewModel.clearCurrentIslamicAiChat() },
+                        onRenameSession = { sid, title -> viewModel.renameIslamicAiSession(sid, title) },
                         onSelectSession = { viewModel.selectIslamicAiSession(it) },
                         onDeleteSession = { viewModel.deleteIslamicAiSession(it) },
+                        onClearAllHistory = { viewModel.clearAllIslamicAiHistory() },
                         onDismissError = { viewModel.clearIslamicAiError() },
+                        onBack = { currentRoute = SakinahRoute.MainTabs },
+                        contentPadding = cleanTopPadding
+                    )
+                }
+                is SakinahRoute.DailyKnowledge -> {
+                    DailyKnowledgeScreen(
+                        streakDays = prefs.dailyLearningStreak,
+                        completedToday = prefs.dailyLearningLastDateKey == PrayerCalculator.todayDateKey(),
+                        reminderEnabled = prefs.dailyKnowledgeReminderEnabled,
+                        onMarkCompletedToday = { viewModel.recordDailyLearningCompleted() },
+                        onToggleReminder = { viewModel.setDailyKnowledgeReminderEnabled(it) },
+                        onAskAi = { prompt ->
+                            currentRoute = SakinahRoute.IslamicAi(suggestedQuestion = prompt)
+                        },
                         onBack = { currentRoute = SakinahRoute.MainTabs },
                         contentPadding = cleanTopPadding
                     )

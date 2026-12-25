@@ -51,6 +51,13 @@ class PreferencesStore(private val context: Context) {
         val MUSHAF_SHOW_URDU = booleanPreferencesKey("mushaf_show_urdu")
         val MUSHAF_FONT_SCALE = floatPreferencesKey("mushaf_font_scale")
         val NAMAZ_COMPLETED_STEPS = stringPreferencesKey("namaz_completed_steps")
+        val AI_PREFERRED_LANGUAGE = stringPreferencesKey("ai_preferred_language")
+        val AI_BEGINNER_MODE = booleanPreferencesKey("ai_beginner_mode")
+        val AI_TTS_SPEED = floatPreferencesKey("ai_tts_speed")
+        val AI_TTS_VOICE_GENDER = stringPreferencesKey("ai_tts_voice_gender")
+        val DAILY_KNOWLEDGE_REMINDER = booleanPreferencesKey("daily_knowledge_reminder")
+        val DAILY_LEARNING_STREAK = intPreferencesKey("daily_learning_streak")
+        val DAILY_LEARNING_LAST_DATE = stringPreferencesKey("daily_learning_last_date")
     }
 
     val preferences: Flow<AppPreferences> = context.sakinahDataStore.data.map { prefs ->
@@ -96,7 +103,14 @@ class PreferencesStore(private val context: Context) {
                 ?.split(",")
                 ?.mapNotNull { it.toIntOrNull() }
                 ?.toSet()
-                ?: emptySet()
+                ?: emptySet(),
+            aiPreferredLanguage = prefs[Keys.AI_PREFERRED_LANGUAGE] ?: "AUTO",
+            aiBeginnerMode = prefs[Keys.AI_BEGINNER_MODE] ?: false,
+            aiTtsSpeed = (prefs[Keys.AI_TTS_SPEED] ?: 1.0f).coerceIn(0.6f, 1.75f),
+            aiTtsVoiceGender = prefs[Keys.AI_TTS_VOICE_GENDER] ?: "AUTO",
+            dailyKnowledgeReminderEnabled = prefs[Keys.DAILY_KNOWLEDGE_REMINDER] ?: false,
+            dailyLearningStreak = (prefs[Keys.DAILY_LEARNING_STREAK] ?: 0).coerceAtLeast(0),
+            dailyLearningLastDateKey = prefs[Keys.DAILY_LEARNING_LAST_DATE] ?: ""
         )
     }
 
@@ -262,6 +276,48 @@ class PreferencesStore(private val context: Context) {
                 current.remove(stepNumber)
             }
             prefs[Keys.NAMAZ_COMPLETED_STEPS] = current.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun setAiPreferredLanguage(languageCode: String) {
+        context.sakinahDataStore.edit {
+            it[Keys.AI_PREFERRED_LANGUAGE] = languageCode.trim().ifBlank { "AUTO" }
+        }
+    }
+
+    suspend fun setAiBeginnerMode(enabled: Boolean) {
+        context.sakinahDataStore.edit {
+            it[Keys.AI_BEGINNER_MODE] = enabled
+        }
+    }
+
+    suspend fun setAiTtsSpeed(speed: Float) {
+        context.sakinahDataStore.edit {
+            it[Keys.AI_TTS_SPEED] = speed.coerceIn(0.6f, 1.75f)
+        }
+    }
+
+    suspend fun setAiTtsVoiceGender(gender: String) {
+        val safe = if (gender in setOf("AUTO", "MALE", "FEMALE")) gender else "AUTO"
+        context.sakinahDataStore.edit {
+            it[Keys.AI_TTS_VOICE_GENDER] = safe
+        }
+    }
+
+    suspend fun setDailyKnowledgeReminderEnabled(enabled: Boolean) {
+        context.sakinahDataStore.edit {
+            it[Keys.DAILY_KNOWLEDGE_REMINDER] = enabled
+        }
+    }
+
+    suspend fun recordDailyLearningCompletion(todayKey: String, yesterdayKey: String) {
+        context.sakinahDataStore.edit { prefs ->
+            val lastKey = prefs[Keys.DAILY_LEARNING_LAST_DATE].orEmpty()
+            val currentStreak = (prefs[Keys.DAILY_LEARNING_STREAK] ?: 0).coerceAtLeast(0)
+            if (lastKey == todayKey) return@edit
+            val nextStreak = if (lastKey == yesterdayKey) currentStreak + 1 else 1
+            prefs[Keys.DAILY_LEARNING_STREAK] = nextStreak
+            prefs[Keys.DAILY_LEARNING_LAST_DATE] = todayKey
         }
     }
 }

@@ -100,6 +100,7 @@ fun HomeScreen(
     onOpenAsmaUlHusna: () -> Unit,
     onOpenIslamicAi: () -> Unit,
     onOpenNamazGuide: () -> Unit,
+    onOpenDailyKnowledge: () -> Unit = {},
     onOpenCityPicker: () -> Unit,
     onPlaySurah: (Surah, Reciter) -> Unit,
     onOpenSurahReader: (Int) -> Unit,
@@ -221,6 +222,83 @@ fun HomeScreen(
                         .weight(1f)
                         .testTag("quick_schedule")
                 )
+            }
+        }
+
+        // Daily Islamic Knowledge banner (Ayah, Hadith, Dua, Azkar & Streak)
+        item {
+            Surface(
+                onClick = onOpenDailyKnowledge,
+                shape = RoundedCornerShape(18.dp),
+                color = EmeraldDeep,
+                border = BorderStroke(1.dp, extras.gold.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_daily_knowledge_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Brush.horizontalGradient(listOf(EmeraldDeep, EmeraldMid.copy(alpha = 0.88f))))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.Black.copy(alpha = 0.24f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoStories,
+                            contentDescription = "Daily Islamic Knowledge",
+                            tint = Color(0xFFF5D882),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Daily Islamic Knowledge",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFF7E09C)
+                        )
+                        Text(
+                            text = "Ayah, Hadith, Dua & Morning/Evening Azkar",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFD9EFE3),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (preferences.dailyLearningStreak > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.Black.copy(alpha = 0.25f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(Icons.Rounded.LocalFireDepartment, null, tint = Color(0xFFF7D674), modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = "${preferences.dailyLearningStreak}d",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFF7E09C),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = Color(0xFFF5D882)
+                    )
+                }
             }
         }
 
